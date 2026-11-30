@@ -19,7 +19,7 @@ allowed-tools:
 
 ## Silence
 
-Ask nothing and write no text at all until the final output. Every message before it contains only tool calls.
+Ask nothing and write no text at all until the final output: no status updates, plans, or progress notes, not even one line before or between tool calls, such as "Reviewing PR 1824, reading the provider next" or "Still reviewing: checking the tests before posting". This holds however long the review takes. Every message before the final output contains only tool calls.
 
 ## Arguments
 
@@ -67,7 +67,7 @@ The bar is [standards.md](../ship/references/standards.md), the same one `/ship`
    - **Create:** `addPullRequestReview(input: {pullRequestId})` with no `event`.
    - **Finding on a diff line:** `addPullRequestReviewThread(input: {pullRequestReviewId, path, line, side: RIGHT, body})`, adding `startLine` and `startSide` for a range.
    - **Reply to a thread from step 4:** `addPullRequestReviewThreadReply(input: {pullRequestReviewId, pullRequestReviewThreadId, body})`.
-   - **Finding outside the diff:** append it to the review body as `path:line` plus the comment, with `updatePullRequestReview(input: {pullRequestReviewId, body})`. Keep any text already in the body.
+   - **Finding outside the diff, and anything general:** never put it in the review body, which GitHub can't edit from the discussion page and drops when the review is submitted from the diff page. Anchor a finding about code the diff doesn't touch to the nearest changed line that relates to it, saying which file or code it is about. Anything with no such line goes in the final output.
 
 ## Comments
 
@@ -75,4 +75,10 @@ One problem per comment, in one or two short sentences. Say what is wrong and wh
 
 ## Output
 
-Print exactly one line, and nothing else: `<N> pending comments on <pr-url>/changes` (`1 pending comment` for one), or `Nothing to flag on <pr-url>/changes` when there are no findings. Don't list or summarize the comments.
+Print the one line `<N> pending comments on <pr-url>/changes` (`1 pending comment` for one), or `Nothing to flag on <pr-url>/changes` when there are no findings. Don't list or summarize the comments.
+
+If something doesn't belong on a diff line, such as a note on the PR as a whole, print it after that line as a short list, one item per line. Print nothing else.
+
+## Rules
+
+1. **NEVER** write text between the first tool call and the final output. Messages in that span contain only tool calls.
