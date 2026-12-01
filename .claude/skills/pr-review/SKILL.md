@@ -5,6 +5,7 @@ disable-model-invocation: true
 argument-hint: "[pr-url|number]"
 allowed-tools:
   - "Read"
+  - "Skill"
   - "Bash(git fetch:*)"
   - "Bash(git show:*)"
   - "Bash(git grep:*)"
@@ -19,7 +20,7 @@ allowed-tools:
 
 ## Silence
 
-Ask nothing and write no text at all until the final output: no status updates, plans, or progress notes, not even one line before or between tool calls, such as "Reviewing PR 1824, reading the provider next" or "Still reviewing: checking the tests before posting". This holds however long the review takes. Every message before the final output contains only tool calls.
+Ask nothing and write no text at all until the final output: no status updates, plans, or progress notes, not even one line before or between tool calls, such as "Reviewing PR 1824, reading the provider next" or "Still reviewing: checking the tests before posting". This holds however long the review takes. Every message before the final output contains only tool calls. It also overrides the report format and closing lines of any skill or mode active during the review.
 
 ## Arguments
 
@@ -27,13 +28,14 @@ Ask nothing and write no text at all until the final output: no status updates, 
 
 ## Standards
 
-The bar is [standards.md](../ship/references/standards.md), the same one `/ship` holds its own code to. Violations of it are findings.
+The bar is `/ponytail-review` plus [standards.md](references/standards.md), which adds what it doesn't check. Breaking a rule in either is a finding, even where it reads as style.
 
 ## Steps
 
 1. **Gather.**
    - **The PR:** `gh pr view <arg> --json number,url,title,body,author,headRefOid,closingIssuesReferences` and `gh pr diff <arg>`.
    - **Your login:** `gh api user --jq .login`.
+   - **The review method:** call the `Skill` tool with `ponytail:ponytail-review` and the PR URL. Step 3 follows it.
    - **Linked tickets**, from closing references and from keys or URLs in the title, body, and branch. Read them with whatever is available, in this order: `gh` for GitHub, a connected MCP server for the tracker (look it up with `ToolSearch`), the tracker's CLI, then `WebFetch`. Skip any you can't read.
    - **Threads and your pending review:**
 
@@ -55,12 +57,13 @@ The bar is [standards.md](../ship/references/standards.md), the same one `/ship`
 2. **Read the code around the diff and the project's conventions** at the PR's head, without touching the working tree. The conventions live in instruction files such as `CLAUDE.md`, `AGENTS.md`, and `CONTRIBUTING.md`, including ones in the changed directories, and in linter and formatter configs.
    - **From a clone of the PR's repository:** run `git fetch origin pull/<number>/head`, then read with `git show FETCH_HEAD:<path>` and search with `git grep <pattern> FETCH_HEAD`.
    - **From anywhere else:** use `gh api "repos/<owner>/<repo>/contents/<path>?ref=<headRefOid>" --jq .content | base64 -d`.
-3. **Review it yourself**, the way a senior teammate would, without review skills or subagents. Make three passes over the whole diff, and don't stop after the first finding:
-   - **The approach:** does it fit the problem and the codebase? Is it in the right place and the right size? Does it do what its tickets ask, and no more?
+3. **Review it yourself**, without subagents. Make three passes over the whole diff, and don't stop after the first finding:
+   - **The behavior:** follow sections 1 to 3 of the `ponytail:ponytail-review` skill loaded in step 1. Read code only as step 2 does. Ignore its output section and drop its "Nice to have" findings.
+   - **The approach:** does it do what its tickets ask, and no more?
    - **The standards, file by file:** go through every changed file and hunk in order, and check each against every section of the standards and the project's conventions from step 2. Note every violation, in every place it occurs.
-   - **The behavior:** for each changed function, type, or value, look at its callers and what depends on it, including code outside the diff. Look for bugs, missed callers, edge cases, and tests that wouldn't catch a regression.
 
    Every real problem found gets a comment, wherever it occurs. If the same problem appears in several places, comment on each one, briefly. Don't flag guesses: each finding needs a concrete failure or a clear rule it breaks. A PR that is fine gets no comments.
+
 4. **Re-review.** For each unresolved thread you started, check whether the head commit addresses it. Unaddressed threads get a reply. Addressed ones get nothing.
 5. **Filter.** Drop anything an existing thread already raises at the same place, whoever wrote it, and anything a linter or formatter would catch. Don't drop a finding because a similar one was raised elsewhere.
 6. **Post as pending.** Use your pending review from step 1 when `viewerDidAuthor` is true. Otherwise create one. Never create a second one, and never submit it.
@@ -82,3 +85,4 @@ If something doesn't belong on a diff line, such as a note on the PR as a whole,
 ## Rules
 
 1. **NEVER** write text between the first tool call and the final output. Messages in that span contain only tool calls.
+2. **NEVER** review without first loading `ponytail:ponytail-review` through the `Skill` tool. Knowing what it says is not enough.
