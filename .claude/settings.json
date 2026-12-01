@@ -15,6 +15,17 @@
     "baseRef": "fresh"
   },
   "workflowKeywordTriggerEnabled": false,
+  "enabledPlugins": {
+    "ponytail@ponytail": true
+  },
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    }
+  },
   "syntaxHighlightingDisabled": false,
   "effortLevel": "high",
   "modelSettings": {
@@ -27,6 +38,14 @@
   },
   "awaySummaryEnabled": false,
   "askUserQuestionTimeout": "never",
+  "pluginConfigs": {
+    "ponytail@ponytail": {
+      "options": {
+        "ledger": false,
+        "sendNames": false
+      }
+    }
+  },
   "tui": "fullscreen",
   "timeFormat": "24-hour",
   "theme": "dark-ansi",
