@@ -62,6 +62,12 @@ The bar is `/ponytail-review` plus [standards.md](references/standards.md), whic
    - **The approach:** does it do what its tickets ask, and no more?
    - **The standards, file by file:** go through every changed file and hunk in order, and check each against every section of the standards and the project's conventions from step 2. Note every violation, in every place it occurs.
 
+   Be exhaustive the first time: the review must leave nothing for a second run to find.
+   - Read every changed file in full at the head, not only its hunks.
+   - There's no target number of findings. Finding a few problems in a file is no reason to look less closely at the rest of it.
+   - Give tests, config, styles, docs, and deleted code the same attention as the main logic. No file is too small to check.
+   - Before posting, go through the list of changed files and confirm that each hunk was checked in all three passes. Go back to any hunk you skimmed.
+
    Every real problem found gets a comment, wherever it occurs. If the same problem appears in several places, comment on each one, briefly. Don't flag guesses: each finding needs a concrete failure or a clear rule it breaks. A PR that is fine gets no comments.
 
 4. **Re-review.** For each unresolved thread you started, check whether the head commit addresses it. Unaddressed threads get a reply. Addressed ones get nothing.
@@ -74,7 +80,15 @@ The bar is `/ponytail-review` plus [standards.md](references/standards.md), whic
 
 ## Comments
 
-One problem per comment, in one or two short sentences. Say what is wrong and what to do instead, in plain terms the author can act on without context. Never mention the standards, this skill, or any review tooling. Use a `suggestion` block when the fix is small and exact. No praise, no summaries, no headings, no severity labels.
+Write like a colleague leaving a quick note on GitHub. One problem per comment, usually in one sentence and never more than two. Say what's wrong and what you'd do instead, in plain words the author can act on without context.
+
+- Suggest or ask instead of ordering: "Could we…", "I'd drop…", "What do you think about…", "Do we need…?". When it's a real bug, still say so plainly: "This throws when `items` is empty. Could we return early?"
+- Write the way people type to each other: contractions, everyday words, no em dashes. No openers, sign-offs, or filler ("Consider…", "It's worth noting…", "Nice, but…"), no stacked hedges ("might potentially"), and no words like "ensure", "leverage", "robust", or "streamline".
+- Name the code (`fetchUser`, the retry loop), not "this function" or "the above".
+- Use a `suggestion` block when the fix is small and exact, with a short line above it such as "Could be just:".
+- Never mention the standards, this skill, or any review tooling. No praise, summaries, headings, bold, or severity labels.
+
+For example, instead of "Remove the redundant null check, as the value is validated upstream.", write "`user` is already checked in `loadSession`, so I'd drop this guard." Instead of "Extract this logic into a shared helper to avoid duplication.", write "This matches `formatDate` in `utils/date.ts`. Could we reuse that?"
 
 ## Output
 
